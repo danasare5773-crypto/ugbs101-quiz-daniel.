@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daniel Asare-Otoo Trial Quiz - UGBS 101</title>
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #2563eb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --error: #dc2626;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: var(--primary-color);
+            color: #ffffff;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        header h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.75rem;
+        }
+
+        header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #ffffff;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-input {
+            margin-right: 12px;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #results {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .result-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 15px 0;
+        }
+
+        .review-card {
+            border-left: 4px solid var(--accent-color);
+            margin-bottom: 15px;
+            padding-left: 15px;
+            text-align: left;
+        }
+
+        .review-card.correct {
+            border-left-color: var(--success);
+        }
+
+        .review-card.wrong {
+            border-left-color: var(--error);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Daniel Asare-Otoo Trial Quiz</h1>
+        <p>UGBS 101 - Introduction to Business Administration (Sessions 1 to 4)</p>
+    </header>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <div class="actions">
+            <button type="button" onclick="submitQuiz()">Submit & Mark</button>
+        </div>
+    </form>
+
+    <div id="results" class="hidden">
+        <h2>Your Results</h2>
+        <div class="result-score" id="score-display"></div>
+        <div id="review-container" style="margin-top: 30px; text-align: left;"></div>
+        <div class="actions">
+            <button type="button" onclick="retakeQuiz()">Retake Quiz</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // Session 1: Introduction to Business
+        {
+            q: "A business is defined as an organized, profit-seeking activity that provides:",
+            options: ["Only physical goods", "Only services", "Goods and services designed to satisfy customer needs", "Charitable support to the public"],
+            answer: 2
+        },
+        {
+            q: "Which of the following is considered the primary objective of a standard profit-seeking business?",
+            options: ["To maximize employment", "To make a profit", "To eliminate competition", "To provide free products"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is the correct formula for calculating profit?",
+            options: ["Profit = Revenue + Expenses", "Profit = Revenue - Expenses", "Profit = Assets - Liabilities", "Profit = Sales + Taxes"],
+            answer: 1
+        },
+        {
+            q: "To achieve a profit, a business must meet three main conditions. Which of the following is NOT one of them?",
+            options: ["Demand for the product or service", "Attracting customers over competitors", "Keeping operational expenses low", "Eliminating all government taxes"],
+            answer: 3
+        },
+        {
+            q: "Which of the following business types is classified as capital-intensive, typically requiring substantial investment in machinery and equipment?",
+            options: ["Service businesses", "Goods-producing businesses", "Non-profit organizations", "Sole proprietorships"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is a key characteristic of services?",
+            options: ["They are tangible", "Service delivery and consumption are separable", "They are intangible and perishable", "They can be easily stored in inventory"],
+            answer: 2
+        },
+        {
+            q: "How do non-profit organizations differ from for-profit businesses?",
+            options: ["They do not have employees", "They exist to serve specific causes rather than make a profit", "They do not generate revenue", "They are owned by the government"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is considered a natural resource used in business production?",
+            options: ["Factory machinery", "Oil and minerals", "Software applications", "Bank loans"],
+            answer: 1
+        },
+        {
+            q: "Who are the final users of a product or service in a business environment?",
+            options: ["Suppliers", "Creditors", "Customers", "Competitors"],
+            answer: 2
+        },
+        {
+            q: "Which of the following falls under the 'macro' business environment?",
+            options: ["Immediate competitors", "Direct suppliers", "Economic and technological forces", "Customer choice criteria"],
+            answer: 2
+        },
+        {
+            q: "Management decisions in a business primarily determine:",
+            options: ["How the firm's resources are allocated", "How the product is priced", "How the firm obtains external loans", "The design of the packaging"],
+            answer: 0
+        },
+        {
+            q: "Marketing decisions are primarily responsible for:",
+            options: ["Monitoring daily accounting records", "Product, pricing, distribution, and promotion", "Hiring and training staff", "Managing interest rates"],
+            answer: 1
+        },
+        {
+            q: "Finance decisions in a business focus on:",
+            options: ["Designing advertising campaigns", "How the firm obtains and invests funds", "Selecting factory locations", "Managing customer complaints"],
+            answer: 1
+        },
+        {
+            q: "What is the role of accounting within a business organization?",
+            options: ["To create new product designs", "To monitor performance and detect inefficient use of resources", "To handle public relations", "To recruit new employees"],
+            answer: 1
+        },
+        {
+            q: "Information systems in a business help to:",
+            options: ["Provide employees with information to improve decisions", "Eliminate the need for management", "Replace all human labor", " सेट product prices automatically"],
+            answer: 0
+        },
+        {
+            q: "Which stakeholder lends money to the business and expects repayment?",
+            options: ["Owners", "Creditors", "Consumers", "Suppliers"],
+            answer: 1
+        },
+        {
+            q: "The economic role of businesses in society includes:",
+            options: ["Providing jobs and injecting money into the economy", "Setting national tax rates", "Providing free public infrastructure", "Writing national laws"],
+            answer: 0
+        },
+        {
+            q: "Which factor of production encompasses the skills and risk-taking required to start a business?",
+            options: ["Natural resources", "Capital", "Entrepreneurship", "Labor"],
+            answer: 2
+        },
+        {
+            q: "If a tutoring service generates Gh 5,000 in revenue and incurs Gh 1,000 in expenses, what is the profit?",
+            options: ["Gh 6,000", "Gh 4,000", "Gh 5,000", "Gh 1,000"],
+            answer: 1
+        },
+        {
+            q: "What does the 'Industry Environment' primarily assess?",
+            options: ["Global weather patterns", "The level of competition and market conditions", "National healthcare policies", "International trade agreements"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is an example of an intangible product?",
+            options: ["A smartphone", "A banking service", "An automobile", "A bag of cement"],
+            answer: 1
+        },
+        {
+            q: "Businesses monitor the social environment to anticipate:",
+            options: ["Changes in demand due to shifting demographics and preferences", "Interest rate changes", "New tax laws", "Competitor factory locations"],
+            answer: 0
+        },
+        {
+            q: "Owners invest in a firm primarily to:",
+            options: ["Receive fixed interest payments", "Earn profits and enhance the value of their investment", "Avoid paying taxes", "Control daily office cleaning"],
+            answer: 1
+        },
+        {
+            q: "What is the primary function of suppliers in a business?",
+            options: ["To buy the final product", "To provide the raw materials and inputs needed for production", "To regulate industry prices", "To audit financial reports"],
+            answer: 1
+        },
+        {
+            q: "Poor business decisions regarding resources often lead to:",
+            options: ["Immediate market dominance", "Reduced tax obligations", "Business failure", "Automatic innovation"],
+            answer: 2
+        },
+
+        // Session 2: Business Environment and Social Responsibility
+        {
+            q: "The process of monitoring and analyzing the business environment is called:",
+            options: ["Financial auditing", "Environmental scanning", "Market penetration", "Quality control"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is NOT one of the approaches to organizing environmental scanning?",
+            options: ["Line management", "The strategic planner", "A separate organizational unit", "Random employee guessing"],
+            answer: 3
+        },
+        {
+            q: "In the micro-environment, which group's 'choice criteria' does the firm closely analyze?",
+            options: ["Government regulators", "Customers", "Foreign competitors", "Tax authorities"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is a component of the macro-environment?",
+            options: ["Direct distributors", "Immediate suppliers", "Political/Legal forces", "Direct competitors"],
+            answer: 2
+        },
+        {
+            q: "National laws affect marketing decisions primarily by:",
+            options: ["Setting product prices", "Regulating anti-competitive practices", "Eliminating the need for advertising", "Forcing companies to export"],
+            answer: 1
+        },
+        {
+            q: "Which factor in the macro-environment addresses global warming and pollution?",
+            options: ["Technological", "Sociocultural", "Ecological/Physical", "Political"],
+            answer: 2
+        },
+        {
+            q: "The collective demand by consumers for businesses to satisfy their needs is known as:",
+            options: ["Consumerism", "Capitalism", "Monopoly", "Socialism"],
+            answer: 0
+        },
+        {
+            q: "Ethics is defined as:",
+            options: ["The strict enforcement of company rules", "Principles and standards of moral behavior accepted by society", "The mathematical calculation of profits", "The legal requirement to pay taxes"],
+            answer: 1
+        },
+        {
+            q: "An ethical situation where a person must choose between two conflicting but arguably valid sides is called:",
+            options: ["An ethical lapse", "An ethical dilemma", "A legal violation", "A business risk"],
+            answer: 1
+        },
+        {
+            q: "When a person makes a decision that is clearly wrong and violates moral standards, it is called:",
+            options: ["An ethical dilemma", "An ethical lapse", "Strategic planning", "Operational restructuring"],
+            answer: 1
+        },
+        {
+            q: "Which perspective on social responsibility argues simply that 'business is making money'?",
+            options: ["The contemporary perspective", "The traditional perspective", "The emerging perspective", "The ecological perspective"],
+            answer: 1
+        },
+        {
+            q: "When a firm ensures its products carry warning labels and are safe to use, it is fulfilling its responsibility to:",
+            options: ["Competitors", "Customers", "Creditors", "Shareholders"],
+            answer: 1
+        },
+        {
+            q: "What is the primary responsibility of a firm toward its creditors?",
+            options: ["To give them free products", "To meet financial obligations and avoid misleading them", "To allow them to manage the company", "To share proprietary technology"],
+            answer: 1
+        },
+        {
+            q: "Firms often give back to the community through donations and event sponsorships to:",
+            options: ["Avoid paying any future taxes", "Enhance the firm's local impact and corporate image", "Eliminate the need for marketing", "Reduce employee salaries"],
+            answer: 1
+        },
+        {
+            q: "Technological forces in the macro-environment include all of the following EXCEPT:",
+            options: ["Automation and robotics", "Information Technology (IT)", "Natural rainfall patterns", "Digital transformation"],
+            answer: 2
+        },
+        {
+            q: "What is a negative effect / challenge of adopting new technology in business?",
+            options: ["Decreased productivity", "High cost of adoption and risk of cyber threats", "Complete elimination of competition", "Automated customer loyalty"],
+            answer: 1
+        },
+        {
+            q: "The use of machines and robotics in production helps to:",
+            options: ["Increase human effort", "Reduce human effort and increase accuracy", "Eliminate the need for raw materials", "Slow down production processes"],
+            answer: 1
+        },
+        {
+            q: "E-commerce, online payments, and digital marketing are examples of:",
+            options: ["Traditional manufacturing", "Digital transformation", "Inventory liquidation", "Sole proprietorship"],
+            answer: 1
+        },
+        {
+            q: "How can firms satisfy their social responsibility toward employees?",
+            options: ["By paying below minimum wage", "By enforcing safety guidelines and offering diversity training", "By eliminating all work breaks", "By preventing them from joining unions"],
+            answer: 1
+        },
+        {
+            q: "Stockholder activism is increasing, particularly against:",
+            options: ["Low product prices", "High executive compensation", "Environmental donations", "Customer feedback"],
+            answer: 1
+        },
+        {
+            q: "Which of the following questions helps guide ethical decision-making?",
+            options: ["Is the decision legal?", "Will this decision guarantee a monopoly?", "Can we hide this from the public?", "Does this eliminate all costs?"],
+            answer: 0
+        },
+        {
+            q: "Economic forces in the macro-environment impact marketing decisions primarily through their effect on:",
+            options: ["Supply and demand", "Internal office decor", "Employee dress codes", "Brand logo design"],
+            answer: 0
+        },
+        {
+            q: "Sociocultural forces (Social/Culture) include:",
+            options: ["Changes in world population, age distribution, and lifestyle", "Stock market daily fluctuations", "Central bank interest rates", "Corporate tax legislation"],
+            answer: 0
+        },
+        {
+            q: "Why do businesses monitor competitor objectives, strategies, strengths, and weaknesses?",
+            options: ["To merge all competitors into one", "To assess market position and barriers to entry", "To fix market prices illegally", "To share office space"],
+            answer: 1
+        },
+        {
+            q: "By following ethical practices, a firm primarily gains:",
+            options: ["Immediate exemption from taxes", "The trust of customers who return to buy more", "Complete immunity from economic downturns", "Free raw materials from suppliers"],
+            answer: 1
+        },
+
+        // Session 3: Assessing Economic Conditions
+        {
+            q: "Economic growth represents the change in:",
+            options: ["The price of a single product", "The general level of economic activity", "The internal management structure of firms", "The exchange rate of foreign currency"],
+            answer: 1
+        },
+        {
+            q: "During periods of strong economic growth, businesses typically:",
+            options: ["Lay off workers", "Generate higher revenue and expand", "Stop all production", "Reduce advertising"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is a primary indicator of economic growth?",
+            options: ["Gross Domestic Product (GDP)", "Company internal revenue", "Employee attendance rates", "Office rental costs"],
+            answer: 0
+        },
+        {
+            q: "Inflation is defined as:",
+            options: ["A decrease in the money supply", "The rise in the general price level of goods and services over time", "The drop in unemployment rates", "The increase in corporate taxation"],
+            answer: 1
+        },
+        {
+            q: "Which type of inflation is caused by higher production costs (e.g., rising fuel prices) driving up final prices?",
+            options: ["Demand-Pull Inflation", "Cost-Push Inflation", "Hyperinflation", "Deflation"],
+            answer: 1
+        },
+        {
+            q: "Inflation caused by strong consumer demand outstripping supply is called:",
+            options: ["Cost-Push Inflation", "Demand-Pull Inflation", "Structural Inflation", "Hidden Inflation"],
+            answer: 1
+        },
+        {
+            q: "How do higher interest rates generally affect business expenses?",
+            options: ["They decrease borrowing costs", "They increase borrowing costs", "They eliminate the need for loans", "They make raw materials free"],
+            answer: 1
+        },
+        {
+            q: "The price at which the quantity supplied equals the quantity demanded is known as the:",
+            options: ["Maximum price", "Equilibrium price", "Cost price", "Retail price"],
+            answer: 1
+        },
+        {
+            q: "Which institution typically adjusts interest rates and controls money supply via monetary policy?",
+            options: ["The Central Bank (e.g., Bank of Ghana/Federal Reserve)", "Commercial banks", "The stock exchange", "The Ministry of Tourism"],
+            answer: 0
+        },
+        {
+            q: "Fiscal policy involves government decisions regarding:",
+            options: ["Interest rates and money supply", "Taxation and government spending", "Import quotas only", "Business licensing fees"],
+            answer: 1
+        },
+        {
+            q: "If the government cuts taxes, what is the expected impact on disposable income and consumer spending?",
+            options: ["Both decrease", "Disposable income increases, leading to higher spending", "Disposable income decreases, leading to higher spending", "No impact on consumers"],
+            answer: 1
+        },
+        {
+            q: "How does weak economic growth affect consumer demand for luxury goods?",
+            options: ["Demand increases", "Demand decreases", "Demand remains completely unaffected", "Consumers buy only luxury goods"],
+            answer: 1
+        },
+        {
+            q: "When interest rates rise, consumer borrowing for high-ticket items (like houses and cars) typically:",
+            options: ["Increases", "Decreases", "Stays the same", "Becomes illegal"],
+            answer: 1
+        },
+        {
+            q: "Supply refers to:",
+            options: ["How much consumers are willing to buy", "How much of a product or service businesses are willing to provide at various prices", "The amount of taxes paid by firms", "The total number of employees in a sector"],
+            answer: 1
+        },
+        {
+            q: "Demand refers to:",
+            options: ["How much of a product businesses produce", "How much consumers are willing and able to buy", "Government regulations on products", "The storage capacity of warehouses"],
+            answer: 1
+        },
+        {
+            q: "Which of the following factors influences market prices?",
+            options: ["Consumer income and preferences", "Only the government", "Employee clothing styles", "Company office size"],
+            answer: 0
+        },
+        {
+            q: "If production expenses decrease, what is the likely impact on market prices if supply increases?",
+            options: ["Prices may decrease", "Prices will skyrocket", "Demand will instantly drop to zero", "Products will become unavailable"],
+            answer: 0
+        },
+        {
+            q: "Lowering interest rates by the central bank is intended to:",
+            options: ["Slow down the economy to control inflation", "Stimulate economic growth and borrowing", "Increase unemployment", "Stop all business exports"],
+            answer: 1
+        },
+        {
+            q: "During high inflation, operating expenses for businesses generally:",
+            options: ["Decrease", "Increase", "Remain zero", "Disappear"],
+            answer: 1
+        },
+        {
+            q: "The industrial production index measures:",
+            options: ["Retail store foot traffic", "Levels of production in manufacturing, mining, electric, and gas industries", "Customer service satisfaction", "Advertising expenditure across industries"],
+            answer: 1
+        },
+        {
+            q: "Why do firms with significant debt suffer more during periods of rising interest rates?",
+            options: ["Because their revenue automatically doubles", "Because their cost of borrowing and debt servicing increases", "Because banks forgive their loans", "Because suppliers lower their prices"],
+            answer: 1
+        },
+        {
+            q: "If a firm faces full production capacity during strong demand, its decision to expand production is tied to:",
+            options: ["Expectations of continued economic growth", "The desire to close the business", "Requests from competitors", "Government bans on expansion"],
+            answer: 0
+        },
+        {
+            q: "When inflation is high, if firms absorb the costs instead of passing them to consumers:",
+            options: ["Their profits will increase", "Their revenue may not be affected, but profit margins shrink", "They will gain a government subsidy", "Consumers will stop buying completely"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is considered a luxury good likely to see demand drops during weak economic growth?",
+            options: ["Basic staple foods", "Designer watches and sports cars", "Electricity", "Public healthcare"],
+            answer: 1
+        },
+        {
+            q: "Businesses adjust their strategies based on expected changes in government policies because:",
+            options: ["Government policies do not affect business", "Fiscal and monetary policies directly influence interest rates, inflation, and spending", "The government buys all company stock", "It is legally required to change strategies daily"],
+            answer: 1
+        },
+
+        // Session 4: Selecting a Form of Business Ownership
+        {
+            q: "What is a sole proprietorship?",
+            options: ["A business owned by two or more people", "A business owned by a single individual", "A state-chartered corporation", "A non-profit cooperative"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is an advantage of a sole proprietorship?",
+            options: ["Unlimited liability", "Complete control by the owner", "Shared financial risk", "Mandatory corporate tax"],
+            answer: 1
+        },
+        {
+            q: "A major disadvantage of a sole proprietorship is:",
+            options: ["Unlimited liability", "Complete control", "Easy to organize", "All earnings belonging to the owner"],
+            answer: 0
+        },
+        {
+            q: "A partnership is defined as a business:",
+            options: ["Owned by one person", "Co-owned by two or more individuals", "Owned by the government", "Run exclusively by a board of directors"],
+            answer: 1
+        },
+        {
+            q: "In a general partnership, partners face:",
+            options: ["Limited liability only", "Unlimited liability for general partners", "Immunity from all lawsuits", "Zero tax obligations"],
+            answer: 1
+        },
+        {
+            q: "Following incorporation, a company gains legal independence from its owners. This means:",
+            options: ["Owners are personally responsible for all company debts", "The company's assets and finances are distinct from the individual", "The company cannot own property", "The company ceases to exist when the owner dies"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is an advantage of a corporation/limited liability company?",
+            options: ["Individual members are not personally liable for company debts", "Profits are never taxed", "Total loss of ownership control", "Zero regulatory requirements"],
+            answer: 0
+        },
+        {
+            q: "A disadvantage of forming a corporation is:",
+            options: ["Unlimited personal liability", "Double taxation (corporate profits and dividends)", "Inability to raise capital", "Difficulty in transferring ownership"],
+            answer: 1
+        },
+        {
+            q: "Ownership in a corporation is represented by:",
+            options: ["Partnership agreements", "Shares of stock", "Membership certificates only", "Government permits"],
+            answer: 1
+        },
+        {
+            q: "Which business form is managed by a board of directors elected by shareholders?",
+            options: ["Sole Proprietorship", "General Partnership", "Corporation", "Informal group"],
+            answer: 2
+        },
+        {
+            q: "How are profits taxed in a standard Limited Liability Company (LLC)?",
+            options: ["Double taxation", "Pass-through taxation (taxed at the member level)", "They are not taxed at all", "Only taxed if the company loses money"],
+            answer: 1
+        },
+        {
+            q: "When comparing risk and return, sole proprietorships typically have:",
+            options: ["Low risk and low return", "High potential return but higher risk due to unlimited liability", "No risk", "Fixed risk"],
+            answer: 1
+        },
+        {
+            q: "A business must register with the relevant authority (e.g., Companies House) as an LLP, PLC, or LTD to:",
+            options: ["Avoid paying employees", "Take advantage of limited liability", "Close the business", "Form a sole proprietorship"],
+            answer: 1
+        },
+        {
+            q: "Which of the following is a disadvantage of limited liability companies/corporations?",
+            options: ["Unlimited liability for members", "More statutory regulations and public disclosure to conform to", "Inability to hire boards", "Inability to issue shares"],
+            answer: 1
+        },
+        {
+            q: "Which business form is ideal for businesses seeking operational flexibility and pass-through taxation?",
+            options: ["Public Limited Company", "Corporation", "Limited Liability Company (LLC)", "Sole proprietorship"],
+            answer: 2
+        },
+        {
+            q: "Which business form is ideal for businesses seeking to raise significant capital and operate with a rigid, formal structure?",
+            options: ["Sole proprietorship", "General partnership", "Corporation", "Informal venture"],
+            answer: 2
+        },
+        {
+            q: "In a partnership, potential conflicts among partners are considered:",
+            options: ["An advantage", "A disadvantage", "Impossible", "Legally required"],
+            answer: 1
+        },
+        {
+            q: "Shareholders in a corporation can transfer their ownership by:",
+            options: ["Selling or transferring their shares freely", "Closing the business", "Asking for government permission", "Dissolving the board"],
+            answer: 0
+        },
+        {
+            q: "Which of the following is an advantage of a partnership compared to a sole proprietorship?",
+            options: ["Complete solo control", "Greater access to funds and ability to leverage diverse skills", "Unlimited tax exemptions", "No need to share profits"],
+            answer: 1
+        },
+        {
+            q: "What happens to the personal assets of a sole proprietor if the business incurs heavy debt?",
+            options: ["They are protected by law", "They can be seized to pay business debts due to unlimited liability", "The government pays the debt", "The debt disappears"],
+            answer: 1
+        },
+        {
+            q: "Who elects the board of directors in a corporation?",
+            options: ["The employees", "The shareholders", "The government", "The creditors"],
+            answer: 1
+        },
+        {
+            q: "What does 'double taxation' in a corporation mean?",
+            options: ["The company pays tax twice on the same day", "The corporation pays taxes on profits, and shareholders pay taxes on dividends", "Local and national taxes are combined", "Foreign and local taxes are doubled"],
+            answer: 1
+        },
+        {
+            q: "An LLC can be structured as:",
+            options: ["Member-managed or manager-managed", "Sole-managed only", "Government-managed only", "Creditor-managed only"],
+            answer: 0
+        },
+        {
+            q: "Which of the following is NOT an advantage of incorporation?",
+            options: ["Limited liability", "Greater borrowing power", "Loss of overall ownership control", "Ability to appoint an expert board"],
+            answer: 2
+        },
+        {
+            q: "When selecting a form of business ownership, entrepreneurs should consider:",
+            options: ["Liability, control, funding, taxes, and risk", "Only the office paint color", "The weather in the location", "Employee lunch preferences"],
+            answer: 0
+        }
+    ];
+
+    function loadQuiz() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+
+        questions.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHtml += `
+                    <label class="option-label">
+                        <input type="radio" name="q${index}" value="${optIndex}" class="option-input">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            card.innerHTML = `
+                <span class="question-number">Question ${index + 1}</span>
+                <div class="question-text">${q.q}</div>
+                ${optionsHtml}
+            `;
+
+            container.appendChild(card);
+        });
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        const reviewContainer = document.getElementById('review-container');
+        reviewContainer.innerHTML = '';
+
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const selectedValue = selected ? parseInt(selected.value) : null;
+            const isCorrect = selectedValue === q.answer;
+
+            if (isCorrect) {
+                score++;
+            }
+
+            const reviewCard = document.createElement('div');
+            reviewCard.className = `review-card ${isCorrect ? 'correct' : 'wrong'}`;
+            
+            let userAnsText = selectedValue !== null ? q.options[selectedValue] : "No answer selected";
+            
+            reviewCard.innerHTML = `
+                <p><strong>Q${index + 1}:</strong> ${q.q}</p>
+                <p><strong>Your Answer:</strong> ${userAnsText} ${isCorrect ? '✓' : '✗'}</p>
+                ${!isCorrect ? `<p><strong>Correct Answer:</strong> ${q.options[q.answer]}</p>` : ''}
+            `;
+
+            reviewContainer.appendChild(reviewCard);
+        });
+
+        document.getElementById('score-display').innerText = `${score} / ${questions.length}`;
+        document.getElementById('quiz-form').classList.add('hidden');
+        document.getElementById('results').classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+
+    function retakeQuiz() {
+        document.getElementById('quiz-form').classList.remove('hidden');
+        document.getElementById('results').classList.add('hidden');
+        const inputs = document.querySelectorAll('input[type="radio"]');
+        inputs.forEach(input => input.checked = false);
+        window.scrollTo(0, 0);
+    }
+
+    window.onload = loadQuiz;
+</script>
+
+</body>
+</html>
